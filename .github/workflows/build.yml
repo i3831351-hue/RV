@@ -1,0 +1,28 @@
+name: Build Mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up JDK 8
+        uses: actions/setup-java@v3
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+      - name: Download MDK
+        run: |
+          wget https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.34/forge-1.16.5-36.2.34-mdk.zip
+          unzip forge-1.16.5-36.2.34-mdk.zip
+      - name: Move custom code
+        run: |
+          cp ExampleMod.java src/main/java/com/example/examplemod/ExampleMod.java
+      - name: Build with Gradle
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - name: Upload Mod
+        uses: actions/upload-artifact@v3
+        with:
+          name: MyMod-Jar
+          path: build/libs/*.jar
